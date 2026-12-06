@@ -46,14 +46,15 @@ function fromBinary(text: string): Uint8Array {
   return Uint8Array.from(text, (char) => char.charCodeAt(0));
 }
 
-type Incoming = { to: string; from?: string; auth?: string[]; headers?: string[]; body?: string };
+// to is the envelope recipient. headerTo is the To field, which differs from it for a copy or a blind copy.
+type Incoming = { to: string; headerTo?: string; from?: string; auth?: string[]; headers?: string[]; body?: string };
 
-async function receive({ to, from = OWNER, auth = [PASS], headers = [], body = "See you at noon.\r\n" }: Incoming): Promise<string[]> {
+async function receive({ to, headerTo = to, from = OWNER, auth = [PASS], headers = [], body = "See you at noon.\r\n" }: Incoming): Promise<string[]> {
   const raw = fromBinary(
     [
       ...auth.map((result) => `Authentication-Results: ${result}`),
       `From: Owner <${from}>`,
-      `To: ${to}`,
+      `To: ${headerTo}`,
       "Subject: Lunch plans",
       "Message-ID: <original@example.com>",
       "Date: Fri, 04 Dec 2099 15:15:00 +0000",
@@ -159,20 +160,28 @@ describe("reminder", () => {
     expect(confirmation.to).toBe(OWNER);
     expect(header(confirmation.raw, "Subject")).toBe("Re: Lunch plans");
     expect(header(confirmation.raw, "In-Reply-To")).toBe("<original@example.com>");
+    expect(header(confirmation.raw, "References")).toBe("<original@example.com>");
     expect(textBody(confirmation.raw).trim()).toBe("I will send this back on Fri Dec 4 at 12:15 PM.");
     const stored = await storedData(await onlyReminder());
     expect(stored.alarm).toBe(ARRIVAL.getTime() + 120 * MINUTE);
   });
 
   it("sends mail only to the sender when the time address is a copy", async () => {
-    await receive({ to: "tomorrow@bounce.test", headers: ["Cc: tomorrow@bounce.test, colleague@client.test"] });
+    await receive({ to: "tomorrow@bounce.test", headerTo: "client@client.test", headers: ["Cc: tomorrow@bounce.test, colleague@client.test"] });
     expect(await runDurableObjectAlarm(await onlyReminder())).toBe(true);
     expect(sent).toHaveLength(2);
     for (const mail of sent) {
+      expect(mail.from).toBe("tomorrow@bounce.test");
       expect(mail.to).toBe(OWNER);
       expect(header(mail.raw, "To")).toBe(OWNER);
       expect(header(mail.raw, "Cc")).toBeUndefined();
     }
+  });
+
+  it("sets a reminder when the time address is a blind copy", async () => {
+    await receive({ to: "tomorrow@bounce.test", headerTo: "client@client.test" });
+    expect(sent.map((mail) => [mail.from, mail.to])).toEqual([["tomorrow@bounce.test", OWNER]]);
+    expect((await storedData(await onlyReminder())).alarm).not.toBeNull();
   });
 
   it("sends the full email back at the due time and then keeps no copy", async () => {
