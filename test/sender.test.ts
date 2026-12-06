@@ -8,6 +8,7 @@ describe("verifiedSender", () => {
   it.each([
     ["a bare address", ["owner@example.com"], PASS, "owner@example.com"],
     ["a display name", ['"Owner" <owner@example.com>'], PASS, "owner@example.com"],
+    ["a quoted display name with a comma", ['"Doe, Jane" <owner@example.com>'], PASS, "owner@example.com"],
     ["a listed address in other case", ["second@example.org"], "mx.cloudflare.net; dmarc=pass header.from=example.org", "second@example.org"],
     ["dmarc=pass alone", ["owner@example.com"], "mx.cloudflare.net; spf=fail smtp.mailfrom=x@other.test; dmarc=pass header.from=example.com", "owner@example.com"],
     ["spf=pass for the From domain", ["owner@example.com"], "mx.cloudflare.net; spf=pass (mx.cloudflare.net: domain of owner@example.com designates 192.0.2.1 as permitted sender) smtp.mailfrom=owner@example.com; dmarc=none", "owner@example.com"],
@@ -22,6 +23,10 @@ describe("verifiedSender", () => {
     ["a listed name around a stranger address", ['"owner@example.com" <evil@evil.test>'], PASS],
     ["two From fields", ["owner@example.com", "evil@evil.test"], PASS],
     ["two addresses", ["owner@example.com, evil@evil.test"], PASS],
+    ["an address before the angle address", ["attacker@evil.test, <owner@example.com>"], PASS],
+    ["a bare address before the angle address", ["attacker@evil.test <owner@example.com>"], PASS],
+    ["dmarc=pass for another domain", ["owner@example.com"], "mx.cloudflare.net; dmarc=pass header.from=evil.test"],
+    ["dmarc=pass with no header.from", ["owner@example.com"], "mx.cloudflare.net; dmarc=pass"],
     ["two angle addresses", ["<owner@example.com>, <evil@evil.test>"], PASS],
     ["a group", ["undisclosed-recipients:;"], PASS],
     ["no From field", [], PASS],

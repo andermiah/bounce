@@ -15,6 +15,8 @@ export function verifiedSender(fromFields: string[], authenticationResults: stri
 function mailbox(from: string): string | undefined {
   const angles = from.match(/<[^<>]*>/g);
   if (angles && angles.length !== 1) return undefined;
+  // A second address outside the angle brackets would let a sender hide behind a listed one.
+  if (angles && /[@,]/.test(from.replace(angles[0], "").replace(/"[^"]*"/g, ""))) return undefined;
   const address = angles ? angles[0].slice(1, -1).trim() : from.trim();
   return /^[^\s@<>,;:"()]+@[^\s@<>,;:"()]+$/.test(address) ? address : undefined;
 }
@@ -32,8 +34,7 @@ function passes(authenticationResults: string, domain: string): boolean {
     const [verdict, ...properties] = result.split(/\s+/);
     const property = (name: string) =>
       properties.find((p) => p.startsWith(`${name}=`))?.slice(name.length + 1);
-    if (verdict === "dmarc=pass") return true;
-    const identities = verdict === "spf=pass" ? [property("smtp.mailfrom")] : verdict === "dkim=pass" ? [property("header.d"), property("header.i")] : [];
+    const identities = verdict === "dmarc=pass" ? [property("header.from")] : verdict === "spf=pass" ? [property("smtp.mailfrom")] : verdict === "dkim=pass" ? [property("header.d"), property("header.i")] : [];
     return identities.some((identity) => identity !== undefined && domainOf(identity) === domain);
   });
 }
