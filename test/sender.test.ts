@@ -8,6 +8,7 @@ describe("verifiedSender", () => {
   it.each([
     ["a bare address", ["owner@example.com"], PASS, "owner@example.com"],
     ["a display name", ['"Owner" <owner@example.com>'], PASS, "owner@example.com"],
+    ["an address with a comment name", ["owner@example.com (Owner)"], PASS, "owner@example.com"],
     ["a quoted display name with a comma", ['"Doe, Jane" <owner@example.com>'], PASS, "owner@example.com"],
     ["a listed address in other case", ["second@example.org"], "mx.cloudflare.net; dmarc=pass header.from=example.org", "second@example.org"],
     ["dmarc=pass alone", ["owner@example.com"], "mx.cloudflare.net; spf=fail smtp.mailfrom=x@other.test; dmarc=pass header.from=example.com", "owner@example.com"],

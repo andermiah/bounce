@@ -13,6 +13,7 @@ export function verifiedSender(fromFields: string[], authenticationResults: stri
 }
 
 function mailbox(from: string): string | undefined {
+  from = from.replace(/\([^()]*\)/g, " ");
   const angles = from.match(/<[^<>]*>/g);
   if (angles && angles.length !== 1) return undefined;
   // A second address outside the angle brackets would let a sender hide behind a listed one.
