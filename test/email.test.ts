@@ -160,6 +160,7 @@ describe("help reply", () => {
     for (const format of ["30min", "2hours", "3days", "2weeks", "1month", "tomorrow", "monday", "sunday", "20dec", "tomorrow9am", "friday5pm", "20dec930am"]) {
       expect(body).toContain(format);
     }
+    expect(body).not.toMatch(/\b[a-z]{3}\d/);
     expect(await newReminders()).toEqual([]);
   });
 });
