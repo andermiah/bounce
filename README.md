@@ -26,11 +26,11 @@ These rules apply:
 - In a date with a time, the day takes two digits when it can. `dec111am` means Dec 11 at 1:00 AM.
 - The longest delay is 365 days.
 
-If Bounce cannot read the time, it replies with a list of the formats.
+If Bounce cannot read the time, or the time is more than 365 days away, it replies with a list of the formats.
 
 ## Who can use it
 
-Bounce accepts mail only from the addresses in the `ALLOWED_SENDERS` secret. The mail must also pass the SPF, DKIM or DMARC checks of Cloudflare. Bounce drops all other mail. It sends no reply and stores nothing.
+Bounce accepts mail only from the addresses in the `ALLOWED_SENDERS` secret. The mail must also pass the SPF, DKIM or DMARC checks of Cloudflare for the domain of the From address. Bounce drops all other mail. It sends no reply and stores nothing.
 
 Bounce sends mail only to the sender. It never sends to other people in To or CC.
 
@@ -55,7 +55,7 @@ You need a domain, a Cloudflare account and a current Node.js LTS release.
 ### Deploy the Worker
 
 1. Clone this repository and run `npm install`.
-2. To use a different time zone, change `TIME_ZONE` in `wrangler.jsonc`. Use an IANA name, for example `Europe/Berlin`.
+2. To use a different time zone, change `TIME_ZONE` in `wrangler.jsonc`. Use an IANA name, for example `Europe/Berlin`. Then run `npx wrangler types`.
 3. Copy `.dev.vars.example` to `.dev.vars`.
 4. In `.dev.vars`, set `ALLOWED_SENDERS` to your sender addresses, separated by commas.
 5. Run `npx wrangler login`.
