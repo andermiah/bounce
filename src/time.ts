@@ -14,7 +14,9 @@ const DEFAULT_CLOCK: Clock = { hour: 8, minute: 0 };
 export function parseTimeAddress(localPart: string, now: Date, timeZone: string): Due {
   const at = dueTime(localPart.toLowerCase(), now.getTime(), timeZone);
   if (at === undefined) return { kind: "unreadable" };
-  if (at - now.getTime() > MAX_DELAY) return { kind: "too-far" };
+  // The limit counts calendar days in the owner's zone, so a DST change does not push 365days over it.
+  // The first check keeps huge values away from Intl, which throws outside the date range.
+  if (!(at - now.getTime() <= MAX_DELAY + HOUR) || wallTime(at, timeZone) - wallTime(now.getTime(), timeZone) > MAX_DELAY) return { kind: "too-far" };
   return { kind: "due", at: new Date(at) };
 }
 

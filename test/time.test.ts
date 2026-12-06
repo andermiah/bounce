@@ -18,6 +18,8 @@ const due: Case[] = [
   ["1month", FRIDAY, "2027-01-04T10:15:00-05:00"],
   ["365days", FRIDAY, "2027-12-04T10:15:00-05:00"],
   ["12months", FRIDAY, "2027-12-04T10:15:00-05:00"],
+  // 365 calendar days across the change to standard time is 365 days and 1 hour.
+  ["365days", "2026-03-10T10:00:00-04:00", "2027-03-10T10:00:00-05:00"],
   // Days, with 8:00 AM when no time is given.
   ["tomorrow", FRIDAY, "2026-12-05T08:00:00-05:00"],
   ["tomorrow9am", FRIDAY, "2026-12-05T09:00:00-05:00"],
@@ -78,6 +80,7 @@ const unreadable = [
 const tooFar: Case[] = [
   ["400days", FRIDAY, ""],
   ["366days", FRIDAY, ""],
+  ["8761hours", FRIDAY, ""],
   ["53weeks", FRIDAY, ""],
   ["13months", FRIDAY, ""],
   ["999999999999999999999999days", FRIDAY, ""],
