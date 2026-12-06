@@ -47,15 +47,15 @@ function fromBinary(text: string): Uint8Array {
 }
 
 // to is the envelope recipient. headerTo is the To field, which differs from it for a copy or a blind copy.
-type Incoming = { to: string; headerTo?: string; from?: string; auth?: string[]; headers?: string[]; body?: string };
+type Incoming = { to: string; headerTo?: string; subject?: string; from?: string; auth?: string[]; headers?: string[]; body?: string };
 
-async function receive({ to, headerTo = to, from = OWNER, auth = [PASS], headers = [], body = "See you at noon.\r\n" }: Incoming): Promise<string[]> {
+async function receive({ to, headerTo = to, subject = "Lunch plans", from = OWNER, auth = [PASS], headers = [], body = "See you at noon.\r\n" }: Incoming): Promise<string[]> {
   const raw = fromBinary(
     [
       ...auth.map((result) => `Authentication-Results: ${result}`),
       `From: Owner <${from}>`,
       `To: ${headerTo}`,
-      "Subject: Lunch plans",
+      `Subject: ${subject}`,
       "Message-ID: <original@example.com>",
       "Date: Fri, 04 Dec 2099 15:15:00 +0000",
       ...headers,
@@ -133,6 +133,19 @@ describe("mail that Bounce drops", () => {
   });
 });
 
+describe("automatic replies", () => {
+  it.each([["Auto-Submitted: auto-replied"], ["Precedence: bulk"]])("drops mail with %s", async (field) => {
+    await receive({ to: "2hours@bounce.test", headers: [field] });
+    expect(sent).toEqual([]);
+    expect(await newReminders()).toEqual([]);
+  });
+
+  it("accepts mail with Auto-Submitted: no", async () => {
+    await receive({ to: "2hours@bounce.test", headers: ["Auto-Submitted: no"] });
+    expect(sent).toHaveLength(1);
+  });
+});
+
 describe("help reply", () => {
   it.each(["fridya", "400days"])("answers %s@ with the formats and stores nothing", async (time) => {
     await receive({ to: `${time}@bounce.test` });
@@ -161,9 +174,27 @@ describe("reminder", () => {
     expect(header(confirmation.raw, "Subject")).toBe("Re: Lunch plans");
     expect(header(confirmation.raw, "In-Reply-To")).toBe("<original@example.com>");
     expect(header(confirmation.raw, "References")).toBe("<original@example.com>");
+    expect(header(confirmation.raw, "Auto-Submitted")).toBe("auto-replied");
     expect(textBody(confirmation.raw).trim()).toBe("I will send this back on Fri Dec 4 at 12:15 PM.");
     const stored = await storedData(await onlyReminder());
     expect(stored.alarm).toBe(ARRIVAL.getTime() + 120 * MINUTE);
+  });
+
+  it("keeps one Re: when the subject already has one", async () => {
+    await receive({ to: "2hours@bounce.test", subject: "RE: Lunch plans" });
+    expect(header(sent[0].raw, "Subject")).toBe("RE: Lunch plans");
+  });
+
+  it("stores nothing when the confirmation cannot be sent, so a retry by the sending server makes one reminder", async () => {
+    failSends = true;
+    await expect(receive({ to: "2hours@bounce.test" })).rejects.toThrow();
+    expect(await newReminders()).toEqual([]);
+  });
+
+  it("marks an email with no Content-Type as UTF-8 text when it comes back", async () => {
+    await receive({ to: "2hours@bounce.test", body: "Caf\xc3\xa9 at noon.\r\n" });
+    expect(await runDurableObjectAlarm(await onlyReminder())).toBe(true);
+    expect(sent[1].raw).toContain("\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nCaf\xc3\xa9 at noon.");
   });
 
   it("sends mail only to the sender when the time address is a copy", async () => {
