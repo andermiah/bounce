@@ -1,10 +1,10 @@
 import { EmailMessage } from "cloudflare:email";
 import { DurableObject } from "cloudflare:workers";
 import { formatDue } from "./time";
-import { bounceBack, type BounceBack } from "./mail";
+import { bounceBack, type Incoming } from "./mail";
 import { nextTry } from "./retry";
 
-export type ReminderInfo = BounceBack & { dueAt: number };
+export type ReminderInfo = Incoming & { dueAt: number };
 
 type Failures = { firstFailureAt: number; count: number };
 
@@ -37,8 +37,21 @@ export class Reminder extends DurableObject<Env> {
 
   private bounceBackStream(info: ReminderInfo): ReadableStream {
     const { head, tail } = bounceBack(info, formatDue(new Date(info.dueAt), this.env.TIME_ZONE));
-    const chunks = this.ctx.storage.sql.exec<{ data: ArrayBuffer }>("SELECT data FROM chunk ORDER BY start").toArray();
-    return new Blob([head, ...chunks.map((chunk) => chunk.data), tail]).stream();
+    const encoder = new TextEncoder();
+    const chunks = this.ctx.storage.sql.exec<{ data: ArrayBuffer }>("SELECT data FROM chunk ORDER BY start");
+    // Reads one stored chunk at a time, so a 25 MiB email is never held in memory twice.
+    return new ReadableStream({
+      start: (controller) => controller.enqueue(encoder.encode(head)),
+      pull: (controller) => {
+        const next = chunks.next();
+        if (next.done) {
+          controller.enqueue(encoder.encode(tail));
+          controller.close();
+        } else {
+          controller.enqueue(new Uint8Array(next.value.data));
+        }
+      },
+    });
   }
 
   private async failed(info: ReminderInfo, error: unknown): Promise<void> {

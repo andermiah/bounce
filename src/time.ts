@@ -29,7 +29,7 @@ function dueTime(text: string, now: number, timeZone: string): number | undefine
   const duration = /^(\d+)(min|hours?|days?|weeks?|months?)$/.exec(text);
   if (duration) {
     const count = Number(duration[1]);
-    return count === 0 ? undefined : afterDuration(count, duration[2], now, timeZone);
+    return count === 0 ? undefined : afterDuration(count, duration[2].replace(/s$/, ""), now, timeZone);
   }
 
   const day = /^(tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)(.*)$/.exec(text);
@@ -60,12 +60,12 @@ function dueTime(text: string, now: number, timeZone: string): number | undefine
 
 function afterDuration(count: number, unit: string, now: number, timeZone: string): number {
   if (unit === "min") return now + count * MINUTE;
-  if (unit.startsWith("hour")) return now + count * HOUR;
+  if (unit === "hour") return now + count * HOUR;
   // Anything this long is too far, and the check keeps huge counts inside the date range.
-  const days = unit.startsWith("day") ? count : unit.startsWith("week") ? 7 * count : 31 * count;
+  const days = unit === "day" ? count : unit === "week" ? 7 * count : 31 * count;
   if (days > 400) return Infinity;
   const wall = wallTime(now, timeZone);
-  if (!unit.startsWith("month")) return toInstant(wall + days * DAY, timeZone);
+  if (unit !== "month") return toInstant(wall + days * DAY, timeZone);
   const w = new Date(wall);
   const lastDay = new Date(Date.UTC(w.getUTCFullYear(), w.getUTCMonth() + count + 1, 0)).getUTCDate();
   return toInstant(
