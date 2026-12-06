@@ -44,16 +44,6 @@ function dueTime(text: string, now: number, timeZone: string): number | undefine
     return toInstant(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + ahead, clock.hour, clock.minute), timeZone);
   }
 
-  const monthFirst = /^([a-z]{3})(\d+(?:am|pm)?)$/.exec(text);
-  if (monthFirst) {
-    // A day takes two digits when the rest still reads as a time: dec111am is Dec 11 at 1 AM.
-    for (const length of [2, 1]) {
-      const at = nextDate(monthFirst[1], monthFirst[2].slice(0, length), monthFirst[2].slice(length), now, timeZone);
-      if (at !== undefined) return at;
-    }
-    return undefined;
-  }
-
   const dayFirst = /^(\d{1,2})([a-z]{3})(.*)$/.exec(text);
   if (dayFirst) return nextDate(dayFirst[2], dayFirst[1], dayFirst[3], now, timeZone);
 
