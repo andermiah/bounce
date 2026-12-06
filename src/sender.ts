@@ -20,6 +20,9 @@ function mailbox(from: string): string | undefined {
 }
 
 function passes(authenticationResults: string, domain: string): boolean {
+  // Quoted strings can hide a ";" or a ")" in a value that the sender controls, such as
+  // smtp.mailfrom. This parser does not read them, so it refuses them.
+  if (/["\\]/.test(authenticationResults)) return false;
   const [authservId, ...results] = authenticationResults
     .replace(/\([^()]*\)/g, " ")
     .split(";")
@@ -28,7 +31,7 @@ function passes(authenticationResults: string, domain: string): boolean {
   return results.some((result) => {
     const [verdict, ...properties] = result.split(/\s+/);
     const property = (name: string) =>
-      properties.find((p) => p.startsWith(`${name}=`))?.slice(name.length + 1).replaceAll('"', "");
+      properties.find((p) => p.startsWith(`${name}=`))?.slice(name.length + 1);
     if (verdict === "dmarc=pass") return true;
     const identities = verdict === "spf=pass" ? [property("smtp.mailfrom")] : verdict === "dkim=pass" ? [property("header.d"), property("header.i")] : [];
     return identities.some((identity) => identity !== undefined && domainOf(identity) === domain);
