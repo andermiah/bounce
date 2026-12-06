@@ -56,9 +56,12 @@ You need a domain, a Cloudflare account and a current Node.js LTS release.
 
 1. Clone this repository and run `npm install`.
 2. To use a different time zone, change `TIME_ZONE` in `wrangler.jsonc`. Use an IANA name, for example `Europe/Berlin`.
-3. Run `npx wrangler login`.
-4. Run `npm run deploy`.
-5. Run `npx wrangler secret put ALLOWED_SENDERS`. Enter your sender addresses, separated by commas.
+3. Copy `.dev.vars.example` to `.dev.vars`.
+4. In `.dev.vars`, set `ALLOWED_SENDERS` to your sender addresses, separated by commas.
+5. Run `npx wrangler login`.
+6. Run `npm run deploy -- --secrets-file .dev.vars`. The first deploy must include the secret.
+
+For later deploys, run `npm run deploy`. To change the sender list, run `npx wrangler secret put ALLOWED_SENDERS`.
 
 ### Route the mail
 
@@ -81,7 +84,7 @@ Custom addresses take priority over the catch-all address. Thus mail to `hi@your
 - `npm run typecheck` checks the types. It also checks that `worker-configuration.d.ts` matches `wrangler.jsonc`.
 - `npx wrangler deploy --dry-run` builds the Worker and does not deploy it.
 
-After you change `wrangler.jsonc`, run `npx wrangler types`. For `npx wrangler dev`, copy `.dev.vars.example` to `.dev.vars`.
+After you change `wrangler.jsonc`, run `npx wrangler types`.
 
 ## License
 
