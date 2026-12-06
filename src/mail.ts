@@ -33,7 +33,6 @@ export function readHeaders(raw: Uint8Array): { fields: HeaderFields; bodyStart:
   return { fields, bodyStart };
 }
 
-// The header section ends at the first empty line, with CRLF or bare LF line endings.
 function headerEnd(raw: Uint8Array): { end: number; bodyStart: number } {
   for (let i = raw.indexOf(10); i !== -1; i = raw.indexOf(10, i + 1)) {
     if (raw[i + 1] === 10) return { end: i, bodyStart: i + 2 };
@@ -60,7 +59,7 @@ export function helpReply(mail: Incoming): string {
 
 function replyMail(mail: Incoming, body: string[]): string {
   return [
-    ...newMessageHeaders(mail.from, mail.to, `Re: ${mail.subject ?? ""}`),
+    ...newMessageHeaders(mail.from, mail.to, /^re:/i.test(mail.subject ?? "") ? mail.subject : `Re: ${mail.subject ?? ""}`),
     ...(mail.messageId ? [`In-Reply-To: ${mail.messageId}`, `References: ${mail.messageId}`] : []),
     ...TEXT_PART,
     "",
@@ -81,7 +80,7 @@ export function bounceBack(mail: Incoming, due: string): { head: string; tail: s
     "",
     `You asked Bounce to send this back on ${due}.`,
     `--${boundary}`,
-    `Content-Type: ${mail.contentType ?? "text/plain"}`,
+    `Content-Type: ${mail.contentType ?? "text/plain; charset=utf-8"}`,
     ...(mail.transferEncoding === undefined ? [] : [`Content-Transfer-Encoding: ${mail.transferEncoding}`]),
     "",
     "",
@@ -97,5 +96,5 @@ function newMessageHeaders(from: string, to: string, subject: string | undefined
     `From: ${from}`,
     `To: ${to}`,
     ...(subject === undefined ? [] : [`Subject: ${subject}`]),
-    `Date: ${new Date().toUTCString()}`, `Message-ID: <${crypto.randomUUID()}@${domain}>`, "MIME-Version: 1.0"];
+    `Date: ${new Date().toUTCString()}`, `Message-ID: <${crypto.randomUUID()}@${domain}>`, "MIME-Version: 1.0", "Auto-Submitted: auto-replied"];
 }

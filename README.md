@@ -34,6 +34,8 @@ Bounce accepts mail only from the addresses in the `ALLOWED_SENDERS` secret. The
 
 Bounce sends mail only to the sender. It never sends to other people in To or CC.
 
+Bounce drops automatic replies, for example a vacation reply to a returned email. It also marks its own mail as an automatic reply. This stops a loop between Bounce and an auto-responder.
+
 ## Data
 
 Bounce stores each email in its own Durable Object until it sends the email back. Then it deletes the email. If a send fails, Bounce tries again for 24 hours. Then it deletes the email and writes an error to the Workers log.
