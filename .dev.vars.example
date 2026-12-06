@@ -1,0 +1,3 @@
+# Copy this file to .dev.vars and list your sender addresses.
+# The first deploy reads it with: npm run deploy -- --secrets-file .dev.vars
+ALLOWED_SENDERS=you@example.com,you@work.example

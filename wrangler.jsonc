@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bounce",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [{ "name": "REMINDER", "class_name": "Reminder" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminder"] }],
+  "send_email": [{ "name": "SEND_EMAIL" }],
+  "vars": { "TIME_ZONE": "America/New_York" },
+  "secrets": { "required": ["ALLOWED_SENDERS"] }
+}
