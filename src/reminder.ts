@@ -13,13 +13,19 @@ const CHUNK_BYTES = 1024 * 1024;
 
 export class Reminder extends DurableObject<Env> {
   async schedule(info: ReminderInfo, body: Uint8Array): Promise<void> {
-    const sql = this.ctx.storage.sql;
-    sql.exec("CREATE TABLE chunk (start INTEGER PRIMARY KEY, data BLOB NOT NULL)");
-    for (let start = 0; start < body.length; start += CHUNK_BYTES) {
-      sql.exec("INSERT INTO chunk (start, data) VALUES (?, ?)", start, body.slice(start, start + CHUNK_BYTES).buffer);
+    try {
+      const sql = this.ctx.storage.sql;
+      sql.exec("CREATE TABLE chunk (start INTEGER PRIMARY KEY, data BLOB NOT NULL)");
+      for (let start = 0; start < body.length; start += CHUNK_BYTES) {
+        sql.exec("INSERT INTO chunk (start, data) VALUES (?, ?)", start, body.slice(start, start + CHUNK_BYTES).buffer);
+      }
+      await this.ctx.storage.put("info", info);
+      await this.ctx.storage.setAlarm(info.dueAt);
+    } catch (error) {
+      // Without an alarm nothing would ever delete the stored email.
+      await this.forget();
+      throw error;
     }
-    await this.ctx.storage.put("info", info);
-    await this.ctx.storage.setAlarm(info.dueAt);
   }
 
   // Failures are caught here because the built-in alarm retries stop long before 24 hours.
