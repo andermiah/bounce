@@ -1,0 +1,2 @@
+# Copy to .dev.vars for wrangler dev. In production, set it with: npx wrangler secret put ALLOWED_SENDERS
+ALLOWED_SENDERS=you@example.com,you@work.example
