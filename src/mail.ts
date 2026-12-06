@@ -13,8 +13,8 @@ export type Incoming = {
 const FORMATS = [
   "Durations: 30min, 2hours, 3days, 2weeks, 1month",
   "Days: tomorrow, monday to sunday",
-  "Dates: dec20 or 20dec",
-  "A day or a date with a time: tomorrow9am, friday5pm, dec20930am",
+  "Dates: 20dec (the day, then the first three letters of the month)",
+  "A day or a date with a time: tomorrow9am, friday5pm, 20dec930am",
 ];
 
 // Reads only the header section, so the work stays small for a large email.

@@ -157,7 +157,7 @@ describe("help reply", () => {
     expect(header(help.raw, "To")).toBe(OWNER);
     const body = textBody(help.raw);
     expect(body).toContain(`${time}@bounce.test`);
-    for (const format of ["30min", "2hours", "3days", "2weeks", "1month", "tomorrow", "monday", "sunday", "dec20", "20dec", "tomorrow9am", "friday5pm", "dec20930am"]) {
+    for (const format of ["30min", "2hours", "3days", "2weeks", "1month", "tomorrow", "monday", "sunday", "20dec", "tomorrow9am", "friday5pm", "20dec930am"]) {
       expect(body).toContain(format);
     }
     expect(await newReminders()).toEqual([]);

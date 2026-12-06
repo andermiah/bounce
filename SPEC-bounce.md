@@ -17,8 +17,8 @@ The owner can forward or copy any email to a time address such as `friday@jeremi
 - Bounce understands only these formats:
   - Durations: `30min`, `2hours`, `3days`, `2weeks`, `1month`, with any whole number.
   - Days: `tomorrow`, `monday` to `sunday`.
-  - Dates: `dec20` and `20dec`.
-  - A day or a date with a time: `tomorrow9am`, `friday5pm`, `dec20930am`. Time formats are `9am`, `930am` and `5pm`.
+  - Dates: `20dec`. The day comes first, then the month.
+  - A day or a date with a time: `tomorrow9am`, `friday5pm`, `20dec930am`. Time formats are `9am`, `930am` and `5pm`.
 - All times use one time zone that the owner sets. The default is `America/New_York`.
 - A day or a date with no time means 8:00 AM.
 - A duration counts from the moment the email arrives.

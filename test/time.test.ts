@@ -31,35 +31,29 @@ const due: Case[] = [
   ["friday", FRIDAY, "2026-12-11T08:00:00-05:00"],
   ["friday5pm", FRIDAY, "2026-12-11T17:00:00-05:00"],
   // Dates.
-  ["dec20", FRIDAY, "2026-12-20T08:00:00-05:00"],
   ["20dec", FRIDAY, "2026-12-20T08:00:00-05:00"],
-  ["dec20930am", FRIDAY, "2026-12-20T09:30:00-05:00"],
   ["20dec930am", FRIDAY, "2026-12-20T09:30:00-05:00"],
-  ["jan1", FRIDAY, "2027-01-01T08:00:00-05:00"],
+  ["1jan", FRIDAY, "2027-01-01T08:00:00-05:00"],
+  ["11dec1am", FRIDAY, "2026-12-11T01:00:00-05:00"],
+  ["1dec11am", FRIDAY, "2027-12-01T11:00:00-05:00"],
   ["1jan5pm", FRIDAY, "2027-01-01T17:00:00-05:00"],
   // A date that has passed this year means next year.
-  ["dec4", FRIDAY, "2027-12-04T08:00:00-05:00"],
-  ["dec5", "2026-12-05T07:00:00-05:00", "2026-12-05T08:00:00-05:00"],
-  ["dec5", "2026-12-05T09:00:00-05:00", "2027-12-05T08:00:00-05:00"],
+  ["4dec", FRIDAY, "2027-12-04T08:00:00-05:00"],
+  ["5dec", "2026-12-05T07:00:00-05:00", "2026-12-05T08:00:00-05:00"],
+  ["5dec", "2026-12-05T09:00:00-05:00", "2027-12-05T08:00:00-05:00"],
   // 12am is midnight and 12pm is noon.
-  ["dec2012am", FRIDAY, "2026-12-20T00:00:00-05:00"],
-  ["dec2012pm", FRIDAY, "2026-12-20T12:00:00-05:00"],
-  ["dec201205am", FRIDAY, "2026-12-20T00:05:00-05:00"],
-  // The day takes two digits when the rest still reads as a time.
-  ["dec111am", FRIDAY, "2026-12-11T01:00:00-05:00"],
-  ["dec1210am", FRIDAY, "2026-12-12T10:00:00-05:00"],
-  ["dec19am", FRIDAY, "2027-12-01T09:00:00-05:00"],
-  ["dec1130am", FRIDAY, "2027-12-01T01:30:00-05:00"],
-  ["dec45pm", FRIDAY, "2026-12-04T17:00:00-05:00"],
+  ["20dec12am", FRIDAY, "2026-12-20T00:00:00-05:00"],
+  ["20dec12pm", FRIDAY, "2026-12-20T12:00:00-05:00"],
+  ["20dec1205am", FRIDAY, "2026-12-20T00:05:00-05:00"],
   // Upper case is the same as lower case.
   ["FRIDAY", FRIDAY, "2026-12-11T08:00:00-05:00"],
-  ["Dec20", FRIDAY, "2026-12-20T08:00:00-05:00"],
+  ["20Dec", FRIDAY, "2026-12-20T08:00:00-05:00"],
   // 1month is the same day next month, or the last day of that month.
   ["1month", "2027-01-31T10:00:00-05:00", "2027-02-28T10:00:00-05:00"],
   ["1month", "2028-01-31T10:00:00-05:00", "2028-02-29T10:00:00-05:00"],
   ["1month", "2026-03-31T10:00:00-04:00", "2026-04-30T10:00:00-04:00"],
-  // feb29 is the next Feb 29.
-  ["feb29", "2027-03-01T09:00:00-05:00", "2028-02-29T08:00:00-05:00"],
+  // 29feb is the next Feb 29.
+  ["29feb", "2027-03-01T09:00:00-05:00", "2028-02-29T08:00:00-05:00"],
   // DST: days, weeks and months keep the clock time. Minutes and hours are exact.
   ["1day", "2026-03-07T10:00:00-05:00", "2026-03-08T10:00:00-04:00"],
   ["1week", "2026-03-07T10:00:00-05:00", "2026-03-14T10:00:00-04:00"],
@@ -73,7 +67,9 @@ const due: Case[] = [
 ];
 
 const unreadable = [
-  "fridya", "", "0min", "0days", "9am", "december20", "dec", "dec0", "dec32", "feb30", "32dec",
+  "fridya", "", "0min", "0days", "9am", "20december", "dec", "0dec", "32dec", "30feb", "100dec",
+  // The month comes after the day.
+  "dec20", "dec20930am", "dec111am",
   "tomorrow0am", "tomorrow13pm", "tomorrow960am", "tomorrow9", "friday 5pm", "3mins", "-1days", "1.5hours",
 ];
 
@@ -86,8 +82,8 @@ const tooFar: Case[] = [
   ["999999999999999999999999days", FRIDAY, ""],
   ["999999999999999999999999min", FRIDAY, ""],
   // The next Feb 29 is in 2028, more than 365 days away.
-  ["feb29", FRIDAY, ""],
-  ["feb29", "2027-03-01T07:00:00-05:00", ""],
+  ["29feb", FRIDAY, ""],
+  ["29feb", "2027-03-01T07:00:00-05:00", ""],
 ];
 
 describe("parseTimeAddress", () => {

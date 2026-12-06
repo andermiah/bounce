@@ -12,8 +12,8 @@ The part before the `@` sets the time. Upper and lower case are the same.
 
 - Durations: `30min`, `2hours`, `3days`, `2weeks`, `1month`. Use any whole number.
 - Days: `tomorrow`, `monday` to `sunday`.
-- Dates: `dec20` and `20dec`. Use the first three letters of the month.
-- A day or a date with a time: `tomorrow9am`, `friday5pm`, `dec20930am`.
+- Dates: `20dec`. Put the day first, then the first three letters of the month.
+- A day or a date with a time: `tomorrow9am`, `friday5pm`, `20dec930am`.
 
 These rules apply:
 
@@ -23,7 +23,6 @@ These rules apply:
 - A weekday means its next occurrence. On a Friday, `friday` means the Friday of next week.
 - A date that has passed this year means that date next year.
 - `1month` means the same day next month. If that day does not exist, it means the last day of that month.
-- In a date with a time, the day takes two digits when it can. `dec111am` means Dec 11 at 1:00 AM.
 - The longest delay is 365 days.
 
 If Bounce cannot read the time, or the time is more than 365 days away, it replies with a list of the formats.
