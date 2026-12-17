@@ -10,7 +10,7 @@ Live demo: [jeremiah.fyi](https://jeremiah.fyi). This copy accepts mail only fro
 
 The part before the `@` sets the time. Upper and lower case are the same.
 
-- Durations: `30min`, `2hours`, `3days`, `2weeks`, `1month`. Use any whole number.
+- Durations: `30min`, `2hours`, `3days`, `2weeks`, `1month`. Use any whole number from 1.
 - Days: `tomorrow`, `monday` to `sunday`.
 - Dates: `20dec`. Put the day first, then the first three letters of the month.
 - A day or a date with a time: `tomorrow9am`, `friday5pm`, `20dec930am`.
