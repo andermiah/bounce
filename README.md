@@ -81,6 +81,7 @@ Custom addresses take priority over the catch-all address. Thus mail to `hi@your
 
 ## Develop
 
+- `npm run ci` runs the type check and the tests. Run it before a pull request: there is no CI on GitHub.
 - `npm test` runs the tests in the local Workers runtime.
 - `npm run typecheck` checks the types. It also checks that `worker-configuration.d.ts` matches `wrangler.jsonc`.
 - `npx wrangler deploy --dry-run` builds the Worker and does not deploy it.
