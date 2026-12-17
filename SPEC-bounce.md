@@ -15,7 +15,7 @@ The owner can forward or copy any email to a time address such as `friday@jeremi
 ### Time addresses
 - The part before `@` sets the time. Bounce ignores upper and lower case.
 - Bounce understands only these formats:
-  - Durations: `30min`, `2hours`, `3days`, `2weeks`, `1month`, with any whole number.
+  - Durations: `30min`, `2hours`, `3days`, `2weeks`, `1month`, with any whole number from 1.
   - Days: `tomorrow`, `monday` to `sunday`.
   - Dates: `20dec`. The day comes first, then the month.
   - A day or a date with a time: `tomorrow9am`, `friday5pm`, `20dec930am`. Time formats are `9am`, `930am` and `5pm`.

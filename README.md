@@ -10,7 +10,7 @@ Live demo: [jeremiah.fyi](https://jeremiah.fyi). This copy accepts mail only fro
 
 The part before the `@` sets the time. Upper and lower case are the same.
 
-- Durations: `30min`, `2hours`, `3days`, `2weeks`, `1month`. Use any whole number.
+- Durations: `30min`, `2hours`, `3days`, `2weeks`, `1month`. Use any whole number from 1.
 - Days: `tomorrow`, `monday` to `sunday`.
 - Dates: `20dec`. Put the day first, then the first three letters of the month.
 - A day or a date with a time: `tomorrow9am`, `friday5pm`, `20dec930am`.
@@ -81,6 +81,7 @@ Custom addresses take priority over the catch-all address. Thus mail to `hi@your
 
 ## Develop
 
+- `npm run ci` runs the type check and the tests. Run it before a pull request: there is no CI on GitHub.
 - `npm test` runs the tests in the local Workers runtime.
 - `npm run typecheck` checks the types. It also checks that `worker-configuration.d.ts` matches `wrangler.jsonc`.
 - `npx wrangler deploy --dry-run` builds the Worker and does not deploy it.
